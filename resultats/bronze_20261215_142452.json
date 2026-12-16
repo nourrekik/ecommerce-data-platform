@@ -1,0 +1,40 @@
+{
+  "date": "2026-12-15T13:24:52+00:00",
+  "machine": {
+    "os": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.3",
+    "cpu_logiques": 8,
+    "memoire_go": 8.0,
+    "cpu": "Apple M1"
+  },
+  "lot_id": "8e53004b3f0f",
+  "parametres_generation": {
+    "graine": 42,
+    "echelle": 0.1,
+    "skew": 0.0,
+    "tardifs": 0.02,
+    "doublons": 0.01,
+    "invalides": 0.005
+  },
+  "tables": {
+    "clients": {
+      "statut": "deja_ingere"
+    },
+    "produits": {
+      "statut": "deja_ingere"
+    },
+    "commandes": {
+      "statut": "deja_ingere"
+    },
+    "lignes_commande": {
+      "statut": "deja_ingere"
+    },
+    "paiements": {
+      "statut": "deja_ingere"
+    },
+    "interactions": {
+      "lignes": 505000,
+      "duree_s": 5.189
+    }
+  }
+}

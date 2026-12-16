@@ -1,0 +1,7 @@
+# Dépendances Python ajoutées à l'image Spark officielle (pyspark y est déjà)
+numpy>=1.26
+pandas>=2.1
+pyarrow>=15
+kafka-python-ng>=2.2
+cassandra-driver>=3.29
+psycopg[binary]>=3.2

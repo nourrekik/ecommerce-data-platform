@@ -1,0 +1,11 @@
+{"requete": "bronze_flux", "batch_id": 1, "lignes": 851, "t_commit": 1797342716.94206, "latence_p50_s": 26.143, "latence_p95_s": 30.143, "latence_max_s": 30.149, "latence_min_s": 23.143}
+{"requete": "bronze_flux", "batch_id": 2, "lignes": 2528, "t_commit": 1797342736.1984231, "latence_p50_s": 30.386, "latence_p95_s": 40.388, "latence_max_s": 41.401, "latence_min_s": 20.383}
+{"requete": "gold_clics_1min", "batch_id": 2, "lignes": 85, "t_commit": 1797342737.458343, "latence_p50_s": 36.648, "latence_p95_s": 49.66, "latence_max_s": 50.659, "latence_min_s": 21.646}
+{"requete": "silver_payments", "batch_id": 1, "lignes": 17, "t_commit": 1797342740.88764, "latence_p50_s": 48.076, "latence_p95_s": 51.073, "latence_max_s": 51.073, "latence_min_s": 44.07}
+{"requete": "silver_clicks", "batch_id": 1, "lignes": 1239, "t_commit": 1797342746.966091, "latence_p50_s": 54.165, "latence_p95_s": 60.164, "latence_max_s": 60.173, "latence_min_s": 49.165}
+{"requete": "bronze_flux", "batch_id": 3, "lignes": 2188, "t_commit": 1797342755.272655, "latence_p50_s": 28.43, "latence_p95_s": 37.448, "latence_max_s": 37.471, "latence_min_s": 19.443}
+{"requete": "gold_clics_1min", "batch_id": 4, "lignes": 8, "t_commit": 1797342775.300328, "latence_p50_s": 61.488, "latence_p95_s": 78.486, "latence_max_s": 78.486, "latence_min_s": 47.485}
+{"requete": "bronze_flux", "batch_id": 4, "lignes": 975, "t_commit": 1797342777.670045, "latence_p50_s": 35.859, "latence_p95_s": 39.812, "latence_max_s": 39.87, "latence_min_s": 31.809}
+{"requete": "silver_payments", "batch_id": 2, "lignes": 151, "t_commit": 1797342780.030327, "latence_p50_s": 62.205, "latence_p95_s": 80.214, "latence_max_s": 82.222, "latence_min_s": 43.109}
+{"requete": "silver_clicks", "batch_id": 2, "lignes": 4933, "t_commit": 1797342785.618303, "latence_p50_s": 63.805, "latence_p95_s": 84.81, "latence_max_s": 86.817, "latence_min_s": 41.803}
+{"requete": "silver_payments", "batch_id": 3, "lignes": 16, "t_commit": 1797342793.0981498, "latence_p50_s": 49.278, "latence_p95_s": 51.284, "latence_max_s": 51.284, "latence_min_s": 47.205}

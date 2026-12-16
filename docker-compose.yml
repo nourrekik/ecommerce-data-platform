@@ -1,0 +1,162 @@
+# Environnement d'exécution du projet. Les services sont regroupés par profils pour ne lancer
+# que ce qui sert à chaque étape (machine de référence : Mac M1, 8 Go de RAM) :
+#
+#   docker compose --profile kafka up -d             # Kafka (1 broker KRaft) + Kafka UI
+#   docker compose --profile cockroach up -d         # CockroachDB 3 nœuds (démo de tolérance aux pannes)
+#   docker compose --profile cassandra up -d         # Cassandra 1 nœud
+#   docker compose --profile cassandra-cluster up -d # + 2 nœuds Cassandra (si la RAM le permet)
+#   docker compose --profile spark run --rm spark python -m src.lakehouse.bronze   # Spark conteneurisé
+#
+# Topologies (voir docs/architecture.md) : seul CockroachDB est en cluster de 3 nœuds, c'est la
+# base sur laquelle la tolérance aux pannes est démontrée ; Kafka et Cassandra sont mono-nœud par
+# défaut, ce qui ne démontre AUCUNE haute disponibilité pour eux.
+
+x-roach: &roach
+  image: cockroachdb/cockroach:latest-v24.3
+  profiles: ["cockroach"]
+  networks: [plateforme]
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "curl", "-sf", "http://localhost:8080/health?ready=1"]
+    interval: 5s
+    timeout: 3s
+    retries: 30
+
+x-cassandra: &cassandra
+  image: cassandra:5.0
+  networks: [plateforme]
+  environment: &cassandra-env
+    CASSANDRA_CLUSTER_NAME: ecommerce
+    CASSANDRA_DC: dc1
+    CASSANDRA_RACK: rack1
+    CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+    CASSANDRA_SEEDS: cassandra1
+    MAX_HEAP_SIZE: 1G
+    HEAP_NEWSIZE: 200M
+
+services:
+  # ------------------------------------------------------------------ Kafka (mode KRaft, sans ZooKeeper)
+  kafka:
+    image: apache/kafka:3.9.1
+    profiles: ["kafka"]
+    networks: [plateforme]
+    hostname: kafka
+    ports: ["9092:9092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: EXTERNE://0.0.0.0:9092,INTERNE://0.0.0.0:29092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: EXTERNE://localhost:9092,INTERNE://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: EXTERNE:PLAINTEXT,INTERNE:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNE
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"     # topics créés explicitement (src/streaming/creer_topics.py)
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_HEAP_OPTS: "-Xms512m -Xmx768m"
+    volumes: ["kafka-data:/var/lib/kafka/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    profiles: ["kafka"]
+    networks: [plateforme]
+    ports: ["8088:8080"]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+    depends_on:
+      kafka: {condition: service_healthy}
+
+  # ------------------------------------------------------------------ CockroachDB : 3 nœuds, RF=3
+  roach1:
+    <<: *roach
+    hostname: roach1
+    command: start --insecure --join=roach1,roach2,roach3 --listen-addr=roach1:26257 --advertise-addr=roach1:26257 --http-addr=0.0.0.0:8080 --cache=128MiB --max-sql-memory=128MiB --locality=region=local,zone=a
+    ports: ["26257:26257", "8080:8080"]
+    volumes: ["roach1:/cockroach/cockroach-data"]
+  roach2:
+    <<: *roach
+    hostname: roach2
+    command: start --insecure --join=roach1,roach2,roach3 --listen-addr=roach2:26257 --advertise-addr=roach2:26257 --http-addr=0.0.0.0:8080 --cache=128MiB --max-sql-memory=128MiB --locality=region=local,zone=b
+    ports: ["26258:26257"]
+    volumes: ["roach2:/cockroach/cockroach-data"]
+  roach3:
+    <<: *roach
+    hostname: roach3
+    command: start --insecure --join=roach1,roach2,roach3 --listen-addr=roach3:26257 --advertise-addr=roach3:26257 --http-addr=0.0.0.0:8080 --cache=128MiB --max-sql-memory=128MiB --locality=region=local,zone=c
+    ports: ["26259:26257"]
+    volumes: ["roach3:/cockroach/cockroach-data"]
+  roach-init:
+    image: cockroachdb/cockroach:latest-v24.3
+    profiles: ["cockroach"]
+    networks: [plateforme]
+    depends_on: [roach1, roach2, roach3]
+    restart: on-failure
+    entrypoint: ["/bin/bash", "-c"]
+    # init échoue sans dommage si le cluster est déjà initialisé
+    command: ["sleep 5; ./cockroach init --insecure --host=roach1:26257 || true; ./cockroach sql --insecure --host=roach1:26257 -e 'SHOW CLUSTER SETTING version'"]
+
+  # ------------------------------------------------------------------ Cassandra
+  cassandra1:
+    <<: *cassandra
+    profiles: ["cassandra", "cassandra-cluster"]
+    hostname: cassandra1
+    ports: ["9042:9042"]
+    volumes: ["cassandra1:/var/lib/cassandra"]
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces' >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+  cassandra2:
+    <<: *cassandra
+    profiles: ["cassandra-cluster"]
+    hostname: cassandra2
+    environment: {<<: *cassandra-env, CASSANDRA_RACK: rack2}
+    volumes: ["cassandra2:/var/lib/cassandra"]
+    depends_on:
+      cassandra1: {condition: service_healthy}
+  cassandra3:
+    <<: *cassandra
+    profiles: ["cassandra-cluster"]
+    hostname: cassandra3
+    environment: {<<: *cassandra-env, CASSANDRA_RACK: rack3}
+    volumes: ["cassandra3:/var/lib/cassandra"]
+    depends_on:
+      cassandra1: {condition: service_healthy}
+
+  # ------------------------------------------------------------------ Spark conteneurisé (même image que K8s)
+  spark:
+    build: {context: ., dockerfile: docker/spark.Dockerfile}
+    image: ecommerce-spark:4.0.1
+    profiles: ["spark"]
+    networks: [plateforme]
+    working_dir: /app
+    volumes: [".:/app"]
+    ports: ["4040:4040"]
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+      CASSANDRA_HOSTS: cassandra1
+      COCKROACH_DSN: postgresql://root@roach1:26257/ecommerce?sslmode=disable
+      SPARK_JARS_INCLUS: "1"
+      SPARK_DRIVER_MEMORY: 2g
+
+networks:
+  plateforme: {}
+
+volumes:
+  kafka-data: {}
+  roach1: {}
+  roach2: {}
+  roach3: {}
+  cassandra1: {}
+  cassandra2: {}
+  cassandra3: {}

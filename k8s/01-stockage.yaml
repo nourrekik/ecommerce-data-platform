@@ -1,0 +1,39 @@
+# Stockage partagé driver/exécuteurs pour le lakehouse (données brutes, Delta, checkpoints).
+# Cluster local mono-nœud : un PVC ReadWriteOnce suffit car tous les pods sont sur le même nœud.
+# Sur un vrai cluster multi-nœuds : remplacer par un stockage objet (S3/MinIO, ABFS, GCS) ou un
+# volume ReadWriteMany (NFS, CephFS) ; Delta Lake sur S3 demande en plus un LogStore adapté.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: lakehouse
+  namespace: ecommerce
+spec:
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 5Gi
+---
+# Génération des données dans le volume (job unique, échelle 0.1).
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: generer-donnees
+  namespace: ecommerce
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      restartPolicy: Never
+      securityContext: {fsGroup: 185}
+      containers:
+        - name: generateur
+          image: ecommerce-spark:4.0.1
+          imagePullPolicy: IfNotPresent
+          command: ["python3", "/app/generer_donnees_projet.py", "--echelle", "0.1", "--sortie", "/data/donnees_brutes"]
+          resources:
+            requests: {cpu: "500m", memory: 1Gi}
+            limits: {memory: 2Gi}
+          volumeMounts: [{name: data, mountPath: /data}]
+      volumes:
+        - name: data
+          persistentVolumeClaim: {claimName: lakehouse}

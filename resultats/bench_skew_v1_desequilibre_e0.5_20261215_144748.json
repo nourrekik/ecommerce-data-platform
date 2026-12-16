@@ -1,0 +1,190 @@
+{
+  "date": "2026-12-15T13:47:48+00:00",
+  "machine": {
+    "os": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.3",
+    "cpu_logiques": 8,
+    "memoire_go": 8.0,
+    "cpu": "Apple M1"
+  },
+  "test": "skew",
+  "etiquette": "desequilibre_e0.5_v1_sans_user_id",
+  "repetitions": 3,
+  "lakehouse": "lakehouse_desequilibre_e0.5/silver",
+  "donnees": {
+    "interactions": 2487500,
+    "top_produits": [
+      {
+        "product_id": "P00042",
+        "n": 995381,
+        "part": 0.4002
+      },
+      {
+        "product_id": "P00999",
+        "n": 20341,
+        "part": 0.0082
+      },
+      {
+        "product_id": "P03678",
+        "n": 13389,
+        "part": 0.0054
+      },
+      {
+        "product_id": "P03939",
+        "n": 10496,
+        "part": 0.0042
+      },
+      {
+        "product_id": "P04097",
+        "n": 8669,
+        "part": 0.0035
+      }
+    ]
+  },
+  "variantes": [
+    {
+      "variante": "desequilibre_e0.5_sort_merge_sans_aqe",
+      "confs": {},
+      "durees_s": [
+        3.015,
+        3.145,
+        2.47
+      ],
+      "duree_mediane_s": 3.015,
+      "shuffle_write_mio": 12.49,
+      "shuffle_read_mio": 12.49,
+      "nb_taches": 171,
+      "stage_le_plus_lent": {
+        "stage": 37,
+        "nom": "save at NativeMethodAccessorImpl.java:0",
+        "taches": 16,
+        "shuffle_read": 13061340,
+        "shuffle_write": 37923,
+        "tache_ms_min": 100.0,
+        "tache_ms_mediane": 302.0,
+        "tache_ms_p95": 947.0,
+        "tache_ms_max": 947.0
+      },
+      "ratio_tache_max_sur_mediane": 3.1,
+      "plan": {
+        "exchanges_shuffle": 3,
+        "broadcast_exchange": 0,
+        "sort_merge_join": 1,
+        "broadcast_hash_join": 0,
+        "aqe": false
+      },
+      "plan_fichier": "resultats/plans/desequilibre_e0.5_sort_merge_sans_aqe.txt",
+      "resultat_identique_reference": null
+    },
+    {
+      "variante": "desequilibre_e0.5_aqe_skew_join",
+      "confs": {
+        "spark.sql.adaptive.enabled": "true",
+        "spark.sql.adaptive.skewJoin.enabled": "true",
+        "spark.sql.adaptive.coalescePartitions.enabled": "false",
+        "spark.sql.adaptive.skewJoin.skewedPartitionFactor": "2",
+        "spark.sql.adaptive.skewJoin.skewedPartitionThresholdInBytes": "1MB",
+        "spark.sql.adaptive.advisoryPartitionSizeInBytes": "1MB"
+      },
+      "durees_s": [
+        3.662,
+        3.437,
+        3.139
+      ],
+      "duree_mediane_s": 3.437,
+      "shuffle_write_mio": 12.49,
+      "shuffle_read_mio": 12.49,
+      "nb_taches": 171,
+      "stage_le_plus_lent": {
+        "stage": 101,
+        "nom": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "taches": 16,
+        "shuffle_read": 13061340,
+        "shuffle_write": 37923,
+        "tache_ms_min": 183.0,
+        "tache_ms_mediane": 295.0,
+        "tache_ms_p95": 1070.0,
+        "tache_ms_max": 1070.0
+      },
+      "ratio_tache_max_sur_mediane": 3.6,
+      "plan": {
+        "exchanges_shuffle": 6,
+        "broadcast_exchange": 0,
+        "sort_merge_join": 2,
+        "broadcast_hash_join": 0,
+        "aqe": true
+      },
+      "plan_fichier": "resultats/plans/desequilibre_e0.5_aqe_skew_join.txt",
+      "resultat_identique_reference": true
+    },
+    {
+      "variante": "desequilibre_e0.5_salage_16",
+      "confs": {},
+      "durees_s": [
+        3.042,
+        3.281,
+        3.103
+      ],
+      "duree_mediane_s": 3.103,
+      "shuffle_write_mio": 23.06,
+      "shuffle_read_mio": 23.06,
+      "nb_taches": 171,
+      "stage_le_plus_lent": {
+        "stage": 166,
+        "nom": "save at NativeMethodAccessorImpl.java:0",
+        "taches": 16,
+        "shuffle_read": 24144031,
+        "shuffle_write": 37957,
+        "tache_ms_min": 200.0,
+        "tache_ms_mediane": 417.0,
+        "tache_ms_p95": 675.0,
+        "tache_ms_max": 675.0
+      },
+      "ratio_tache_max_sur_mediane": 1.6,
+      "plan": {
+        "exchanges_shuffle": 3,
+        "broadcast_exchange": 0,
+        "sort_merge_join": 1,
+        "broadcast_hash_join": 0,
+        "aqe": false
+      },
+      "plan_fichier": "resultats/plans/desequilibre_e0.5_salage_16.txt",
+      "resultat_identique_reference": true
+    },
+    {
+      "variante": "desequilibre_e0.5_broadcast",
+      "confs": {},
+      "durees_s": [
+        1.422,
+        1.562,
+        1.509
+      ],
+      "duree_mediane_s": 1.509,
+      "shuffle_write_mio": 0.07,
+      "shuffle_read_mio": 0.07,
+      "nb_taches": 155,
+      "stage_le_plus_lent": {
+        "stage": 206,
+        "nom": "save at NativeMethodAccessorImpl.java:0",
+        "taches": 31,
+        "shuffle_read": 0,
+        "shuffle_write": 73355,
+        "tache_ms_min": 92.0,
+        "tache_ms_mediane": 205.0,
+        "tache_ms_p95": 282.0,
+        "tache_ms_max": 317.0
+      },
+      "ratio_tache_max_sur_mediane": 1.5,
+      "plan": {
+        "exchanges_shuffle": 1,
+        "broadcast_exchange": 1,
+        "sort_merge_join": 0,
+        "broadcast_hash_join": 1,
+        "aqe": false
+      },
+      "plan_fichier": "resultats/plans/desequilibre_e0.5_broadcast.txt",
+      "resultat_identique_reference": true
+    }
+  ],
+  "note": "essai 1 : seules product_id et event_type traversent le shuffle ; la partition chaude se compresse (lignes identiques) et AQE ne la détecte pas (détection en octets). Voir journal DEBUG OptimizeSkewedJoin : max 1.42 Mo, médiane 0.77 Mo."
+}

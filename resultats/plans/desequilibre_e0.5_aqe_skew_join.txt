@@ -1,0 +1,288 @@
+== plan avant exécution ==
+== Physical Plan ==
+AdaptiveSparkPlan (15)
++- HashAggregate (14)
+   +- Exchange (13)
+      +- HashAggregate (12)
+         +- Project (11)
+            +- SortMergeJoin Inner (10)
+               :- Sort (5)
+               :  +- Exchange (4)
+               :     +- Project (3)
+               :        +- Filter (2)
+               :           +- Scan parquet  (1)
+               +- Sort (9)
+                  +- Exchange (8)
+                     +- Filter (7)
+                        +- Scan parquet  (6)
+
+
+(1) Scan parquet 
+Output [3]: [product_id#2569, event_type#2572, jour#2582]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse_desequilibre_e0.5/silver/interactions]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,event_type:string>
+
+(2) Filter
+Input [3]: [product_id#2569, event_type#2572, jour#2582]
+Condition : isnotnull(product_id#2569)
+
+(3) Project
+Output [2]: [product_id#2569, event_type#2572]
+Input [3]: [product_id#2569, event_type#2572, jour#2582]
+
+(4) Exchange
+Input [2]: [product_id#2569, event_type#2572]
+Arguments: hashpartitioning(product_id#2569, 16), ENSURE_REQUIREMENTS, [plan_id=1298]
+
+(5) Sort
+Input [2]: [product_id#2569, event_type#2572]
+Arguments: [product_id#2569 ASC NULLS FIRST], false, 0
+
+(6) Scan parquet 
+Output [3]: [product_id#2587, categorie#2588, prix#2589]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse_desequilibre_e0.5/silver/produits]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,categorie:string,prix:double>
+
+(7) Filter
+Input [3]: [product_id#2587, categorie#2588, prix#2589]
+Condition : isnotnull(product_id#2587)
+
+(8) Exchange
+Input [3]: [product_id#2587, categorie#2588, prix#2589]
+Arguments: hashpartitioning(product_id#2587, 16), ENSURE_REQUIREMENTS, [plan_id=1299]
+
+(9) Sort
+Input [3]: [product_id#2587, categorie#2588, prix#2589]
+Arguments: [product_id#2587 ASC NULLS FIRST], false, 0
+
+(10) SortMergeJoin
+Left keys [1]: [product_id#2569]
+Right keys [1]: [product_id#2587]
+Join type: Inner
+Join condition: None
+
+(11) Project
+Output [3]: [event_type#2572, categorie#2588, prix#2589]
+Input [5]: [product_id#2569, event_type#2572, product_id#2587, categorie#2588, prix#2589]
+
+(12) HashAggregate
+Input [3]: [event_type#2572, categorie#2588, prix#2589]
+Keys [2]: [categorie#2588, event_type#2572]
+Functions [2]: [partial_count(1), partial_sum(prix#2589)]
+Aggregate Attributes [2]: [count#2733L, sum#2734]
+Results [4]: [categorie#2588, event_type#2572, count#2735L, sum#2736]
+
+(13) Exchange
+Input [4]: [categorie#2588, event_type#2572, count#2735L, sum#2736]
+Arguments: hashpartitioning(categorie#2588, event_type#2572, 16), ENSURE_REQUIREMENTS, [plan_id=1306]
+
+(14) HashAggregate
+Input [4]: [categorie#2588, event_type#2572, count#2735L, sum#2736]
+Keys [2]: [categorie#2588, event_type#2572]
+Functions [2]: [count(1), sum(prix#2589)]
+Aggregate Attributes [2]: [count(1)#2599L, sum(prix#2589)#2600]
+Results [4]: [categorie#2588, event_type#2572, count(1)#2599L AS n#2592L, round(sum(prix#2589)#2600, 2) AS somme_prix#2593]
+
+(15) AdaptiveSparkPlan
+Output [4]: [categorie#2588, event_type#2572, n#2592L, somme_prix#2593]
+Arguments: isFinalPlan=false
+
+
+
+== plan final ==
+== Physical Plan ==
+AdaptiveSparkPlan (33)
++- == Final Plan ==
+   ResultQueryStage (20)
+   +- * HashAggregate (19)
+      +- ShuffleQueryStage (18), Statistics(sizeInBytes=31.0 KiB, rowCount=512)
+         +- Exchange (17)
+            +- * HashAggregate (16)
+               +- * Project (15)
+                  +- * SortMergeJoin Inner (14)
+                     :- * Sort (7)
+                     :  +- ShuffleQueryStage (6), Statistics(sizeInBytes=97.3 MiB, rowCount=2.49E+6)
+                     :     +- Exchange (5)
+                     :        +- * Project (4)
+                     :           +- * Filter (3)
+                     :              +- * ColumnarToRow (2)
+                     :                 +- Scan parquet  (1)
+                     +- * Sort (13)
+                        +- ShuffleQueryStage (12), Statistics(sizeInBytes=244.4 KiB, rowCount=5.00E+3)
+                           +- Exchange (11)
+                              +- * Filter (10)
+                                 +- * ColumnarToRow (9)
+                                    +- Scan parquet  (8)
++- == Initial Plan ==
+   HashAggregate (32)
+   +- Exchange (31)
+      +- HashAggregate (30)
+         +- Project (29)
+            +- SortMergeJoin Inner (28)
+               :- Sort (24)
+               :  +- Exchange (23)
+               :     +- Project (22)
+               :        +- Filter (21)
+               :           +- Scan parquet  (1)
+               +- Sort (27)
+                  +- Exchange (26)
+                     +- Filter (25)
+                        +- Scan parquet  (8)
+
+
+(1) Scan parquet 
+Output [3]: [product_id#3389, event_type#3392, jour#3402]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse_desequilibre_e0.5/silver/interactions]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,event_type:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [3]: [product_id#3389, event_type#3392, jour#3402]
+
+(3) Filter [codegen id : 1]
+Input [3]: [product_id#3389, event_type#3392, jour#3402]
+Condition : isnotnull(product_id#3389)
+
+(4) Project [codegen id : 1]
+Output [2]: [product_id#3389, event_type#3392]
+Input [3]: [product_id#3389, event_type#3392, jour#3402]
+
+(5) Exchange
+Input [2]: [product_id#3389, event_type#3392]
+Arguments: hashpartitioning(product_id#3389, 16), ENSURE_REQUIREMENTS, [plan_id=2367]
+
+(6) ShuffleQueryStage
+Output [2]: [product_id#3389, event_type#3392]
+Arguments: 0
+
+(7) Sort [codegen id : 3]
+Input [2]: [product_id#3389, event_type#3392]
+Arguments: [product_id#3389 ASC NULLS FIRST], false, 0
+
+(8) Scan parquet 
+Output [3]: [product_id#3407, categorie#3408, prix#3409]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse_desequilibre_e0.5/silver/produits]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,categorie:string,prix:double>
+
+(9) ColumnarToRow [codegen id : 2]
+Input [3]: [product_id#3407, categorie#3408, prix#3409]
+
+(10) Filter [codegen id : 2]
+Input [3]: [product_id#3407, categorie#3408, prix#3409]
+Condition : isnotnull(product_id#3407)
+
+(11) Exchange
+Input [3]: [product_id#3407, categorie#3408, prix#3409]
+Arguments: hashpartitioning(product_id#3407, 16), ENSURE_REQUIREMENTS, [plan_id=2386]
+
+(12) ShuffleQueryStage
+Output [3]: [product_id#3407, categorie#3408, prix#3409]
+Arguments: 1
+
+(13) Sort [codegen id : 4]
+Input [3]: [product_id#3407, categorie#3408, prix#3409]
+Arguments: [product_id#3407 ASC NULLS FIRST], false, 0
+
+(14) SortMergeJoin [codegen id : 5]
+Left keys [1]: [product_id#3389]
+Right keys [1]: [product_id#3407]
+Join type: Inner
+Join condition: None
+
+(15) Project [codegen id : 5]
+Output [3]: [event_type#3392, categorie#3408, prix#3409]
+Input [5]: [product_id#3389, event_type#3392, product_id#3407, categorie#3408, prix#3409]
+
+(16) HashAggregate [codegen id : 5]
+Input [3]: [event_type#3392, categorie#3408, prix#3409]
+Keys [2]: [categorie#3408, event_type#3392]
+Functions [2]: [partial_count(1), partial_sum(prix#3409)]
+Aggregate Attributes [2]: [count#3553L, sum#3554]
+Results [4]: [categorie#3408, event_type#3392, count#3555L, sum#3556]
+
+(17) Exchange
+Input [4]: [categorie#3408, event_type#3392, count#3555L, sum#3556]
+Arguments: hashpartitioning(categorie#3408, event_type#3392, 16), ENSURE_REQUIREMENTS, [plan_id=2471]
+
+(18) ShuffleQueryStage
+Output [4]: [categorie#3408, event_type#3392, count#3555L, sum#3556]
+Arguments: 2
+
+(19) HashAggregate [codegen id : 6]
+Input [4]: [categorie#3408, event_type#3392, count#3555L, sum#3556]
+Keys [2]: [categorie#3408, event_type#3392]
+Functions [2]: [count(1), sum(prix#3409)]
+Aggregate Attributes [2]: [count(1)#3419L, sum(prix#3409)#3420]
+Results [4]: [categorie#3408, event_type#3392, count(1)#3419L AS n#3412L, round(sum(prix#3409)#3420, 2) AS somme_prix#3413]
+
+(20) ResultQueryStage
+Output [4]: [categorie#3408, event_type#3392, n#3412L, somme_prix#3413]
+Arguments: 3
+
+(21) Filter
+Input [3]: [product_id#3389, event_type#3392, jour#3402]
+Condition : isnotnull(product_id#3389)
+
+(22) Project
+Output [2]: [product_id#3389, event_type#3392]
+Input [3]: [product_id#3389, event_type#3392, jour#3402]
+
+(23) Exchange
+Input [2]: [product_id#3389, event_type#3392]
+Arguments: hashpartitioning(product_id#3389, 16), ENSURE_REQUIREMENTS, [plan_id=2324]
+
+(24) Sort
+Input [2]: [product_id#3389, event_type#3392]
+Arguments: [product_id#3389 ASC NULLS FIRST], false, 0
+
+(25) Filter
+Input [3]: [product_id#3407, categorie#3408, prix#3409]
+Condition : isnotnull(product_id#3407)
+
+(26) Exchange
+Input [3]: [product_id#3407, categorie#3408, prix#3409]
+Arguments: hashpartitioning(product_id#3407, 16), ENSURE_REQUIREMENTS, [plan_id=2325]
+
+(27) Sort
+Input [3]: [product_id#3407, categorie#3408, prix#3409]
+Arguments: [product_id#3407 ASC NULLS FIRST], false, 0
+
+(28) SortMergeJoin
+Left keys [1]: [product_id#3389]
+Right keys [1]: [product_id#3407]
+Join type: Inner
+Join condition: None
+
+(29) Project
+Output [3]: [event_type#3392, categorie#3408, prix#3409]
+Input [5]: [product_id#3389, event_type#3392, product_id#3407, categorie#3408, prix#3409]
+
+(30) HashAggregate
+Input [3]: [event_type#3392, categorie#3408, prix#3409]
+Keys [2]: [categorie#3408, event_type#3392]
+Functions [2]: [partial_count(1), partial_sum(prix#3409)]
+Aggregate Attributes [2]: [count#3553L, sum#3554]
+Results [4]: [categorie#3408, event_type#3392, count#3555L, sum#3556]
+
+(31) Exchange
+Input [4]: [categorie#3408, event_type#3392, count#3555L, sum#3556]
+Arguments: hashpartitioning(categorie#3408, event_type#3392, 16), ENSURE_REQUIREMENTS, [plan_id=2332]
+
+(32) HashAggregate
+Input [4]: [categorie#3408, event_type#3392, count#3555L, sum#3556]
+Keys [2]: [categorie#3408, event_type#3392]
+Functions [2]: [count(1), sum(prix#3409)]
+Aggregate Attributes [2]: [count(1)#3419L, sum(prix#3409)#3420]
+Results [4]: [categorie#3408, event_type#3392, count(1)#3419L AS n#3412L, round(sum(prix#3409)#3420, 2) AS somme_prix#3413]
+
+(33) AdaptiveSparkPlan
+Output [4]: [categorie#3408, event_type#3392, n#3412L, somme_prix#3413]
+Arguments: isFinalPlan=true
+

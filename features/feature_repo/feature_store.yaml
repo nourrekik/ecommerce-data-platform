@@ -1,0 +1,11 @@
+# Dépôt Feast local (mission 6) : magasin hors ligne = fichiers Parquet produits par Spark,
+# magasin en ligne = SQLite (non utilisé pour la récupération historique, requis par Feast).
+project: ecommerce
+registry: data/registry.db
+provider: local
+offline_store:
+  type: file
+online_store:
+  type: sqlite
+  path: data/online_store.db
+entity_key_serialization_version: 3

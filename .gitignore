@@ -1,0 +1,23 @@
+# Données générables (ne pas versionner, cf. kit du projet)
+/donnees_brutes/
+/donnees_*/
+/flux/
+/lakehouse/
+/lakehouse_*/
+/checkpoints/
+/spark-warehouse/
+/metastore_db/
+derby.log
+*.parquet
+features/donnees/
+features/feature_repo/data/
+# Environnements et secrets
+.venv/
+.venv-*/
+.env
+__pycache__/
+*.pyc
+.DS_Store
+# Journaux bruts volumineux (les bilans JSON de resultats/ SONT versionnés)
+resultats/streaming/*/progress.jsonl
+resultats/log_install_feast.txt

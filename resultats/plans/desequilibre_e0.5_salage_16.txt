@@ -1,0 +1,202 @@
+== plan avant exécution ==
+== Physical Plan ==
+* HashAggregate (17)
++- Exchange (16)
+   +- * HashAggregate (15)
+      +- * Project (14)
+         +- * SortMergeJoin Inner (13)
+            :- * Sort (6)
+            :  +- Exchange (5)
+            :     +- * Filter (4)
+            :        +- * Project (3)
+            :           +- * ColumnarToRow (2)
+            :              +- Scan parquet  (1)
+            +- * Sort (12)
+               +- Exchange (11)
+                  +- * Generate (10)
+                     +- * Filter (9)
+                        +- * ColumnarToRow (8)
+                           +- Scan parquet  (7)
+
+
+(1) Scan parquet 
+Output [3]: [product_id#3561, event_type#3564, jour#3574]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse_desequilibre_e0.5/silver/interactions]
+ReadSchema: struct<product_id:string,event_type:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [3]: [product_id#3561, event_type#3564, jour#3574]
+
+(3) Project [codegen id : 1]
+Output [3]: [product_id#3561, event_type#3564, cast((rand(7) * 16.0) as int) AS sel#3584]
+Input [3]: [product_id#3561, event_type#3564, jour#3574]
+
+(4) Filter [codegen id : 1]
+Input [3]: [product_id#3561, event_type#3564, sel#3584]
+Condition : (isnotnull(product_id#3561) AND isnotnull(sel#3584))
+
+(5) Exchange
+Input [3]: [product_id#3561, event_type#3564, sel#3584]
+Arguments: hashpartitioning(product_id#3561, sel#3584, 16), ENSURE_REQUIREMENTS, [plan_id=2594]
+
+(6) Sort [codegen id : 2]
+Input [3]: [product_id#3561, event_type#3564, sel#3584]
+Arguments: [product_id#3561 ASC NULLS FIRST, sel#3584 ASC NULLS FIRST], false, 0
+
+(7) Scan parquet 
+Output [3]: [product_id#3579, categorie#3580, prix#3581]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse_desequilibre_e0.5/silver/produits]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,categorie:string,prix:double>
+
+(8) ColumnarToRow [codegen id : 3]
+Input [3]: [product_id#3579, categorie#3580, prix#3581]
+
+(9) Filter [codegen id : 3]
+Input [3]: [product_id#3579, categorie#3580, prix#3581]
+Condition : isnotnull(product_id#3579)
+
+(10) Generate [codegen id : 3]
+Input [3]: [product_id#3579, categorie#3580, prix#3581]
+Arguments: explode(org.apache.spark.sql.catalyst.expressions.UnsafeArrayData@f1dd012b), [product_id#3579, categorie#3580, prix#3581], false, [sel#3586]
+
+(11) Exchange
+Input [4]: [product_id#3579, categorie#3580, prix#3581, sel#3586]
+Arguments: hashpartitioning(product_id#3579, sel#3586, 16), ENSURE_REQUIREMENTS, [plan_id=2604]
+
+(12) Sort [codegen id : 4]
+Input [4]: [product_id#3579, categorie#3580, prix#3581, sel#3586]
+Arguments: [product_id#3579 ASC NULLS FIRST, sel#3586 ASC NULLS FIRST], false, 0
+
+(13) SortMergeJoin [codegen id : 5]
+Left keys [2]: [product_id#3561, sel#3584]
+Right keys [2]: [product_id#3579, sel#3586]
+Join type: Inner
+Join condition: None
+
+(14) Project [codegen id : 5]
+Output [3]: [event_type#3564, categorie#3580, prix#3581]
+Input [7]: [product_id#3561, event_type#3564, sel#3584, product_id#3579, categorie#3580, prix#3581, sel#3586]
+
+(15) HashAggregate [codegen id : 5]
+Input [3]: [event_type#3564, categorie#3580, prix#3581]
+Keys [2]: [categorie#3580, event_type#3564]
+Functions [2]: [partial_count(1), partial_sum(prix#3581)]
+Aggregate Attributes [2]: [count#3730L, sum#3731]
+Results [4]: [categorie#3580, event_type#3564, count#3732L, sum#3733]
+
+(16) Exchange
+Input [4]: [categorie#3580, event_type#3564, count#3732L, sum#3733]
+Arguments: hashpartitioning(categorie#3580, event_type#3564, 16), ENSURE_REQUIREMENTS, [plan_id=2613]
+
+(17) HashAggregate [codegen id : 6]
+Input [4]: [categorie#3580, event_type#3564, count#3732L, sum#3733]
+Keys [2]: [categorie#3580, event_type#3564]
+Functions [2]: [count(1), sum(prix#3581)]
+Aggregate Attributes [2]: [count(1)#3594L, sum(prix#3581)#3595]
+Results [4]: [categorie#3580, event_type#3564, count(1)#3594L AS n#3587L, round(sum(prix#3581)#3595, 2) AS somme_prix#3588]
+
+
+
+== plan final ==
+== Physical Plan ==
+* HashAggregate (17)
++- Exchange (16)
+   +- * HashAggregate (15)
+      +- * Project (14)
+         +- * SortMergeJoin Inner (13)
+            :- * Sort (6)
+            :  +- Exchange (5)
+            :     +- * Filter (4)
+            :        +- * Project (3)
+            :           +- * ColumnarToRow (2)
+            :              +- Scan parquet  (1)
+            +- * Sort (12)
+               +- Exchange (11)
+                  +- * Generate (10)
+                     +- * Filter (9)
+                        +- * ColumnarToRow (8)
+                           +- Scan parquet  (7)
+
+
+(1) Scan parquet 
+Output [3]: [product_id#4396, event_type#4399, jour#4409]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse_desequilibre_e0.5/silver/interactions]
+ReadSchema: struct<product_id:string,event_type:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [3]: [product_id#4396, event_type#4399, jour#4409]
+
+(3) Project [codegen id : 1]
+Output [3]: [product_id#4396, event_type#4399, cast((rand(7) * 16.0) as int) AS sel#4419]
+Input [3]: [product_id#4396, event_type#4399, jour#4409]
+
+(4) Filter [codegen id : 1]
+Input [3]: [product_id#4396, event_type#4399, sel#4419]
+Condition : (isnotnull(product_id#4396) AND isnotnull(sel#4419))
+
+(5) Exchange
+Input [3]: [product_id#4396, event_type#4399, sel#4419]
+Arguments: hashpartitioning(product_id#4396, sel#4419, 16), ENSURE_REQUIREMENTS, [plan_id=3416]
+
+(6) Sort [codegen id : 2]
+Input [3]: [product_id#4396, event_type#4399, sel#4419]
+Arguments: [product_id#4396 ASC NULLS FIRST, sel#4419 ASC NULLS FIRST], false, 0
+
+(7) Scan parquet 
+Output [3]: [product_id#4414, categorie#4415, prix#4416]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse_desequilibre_e0.5/silver/produits]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,categorie:string,prix:double>
+
+(8) ColumnarToRow [codegen id : 3]
+Input [3]: [product_id#4414, categorie#4415, prix#4416]
+
+(9) Filter [codegen id : 3]
+Input [3]: [product_id#4414, categorie#4415, prix#4416]
+Condition : isnotnull(product_id#4414)
+
+(10) Generate [codegen id : 3]
+Input [3]: [product_id#4414, categorie#4415, prix#4416]
+Arguments: explode(org.apache.spark.sql.catalyst.expressions.UnsafeArrayData@f1dd012b), [product_id#4414, categorie#4415, prix#4416], false, [sel#4421]
+
+(11) Exchange
+Input [4]: [product_id#4414, categorie#4415, prix#4416, sel#4421]
+Arguments: hashpartitioning(product_id#4414, sel#4421, 16), ENSURE_REQUIREMENTS, [plan_id=3426]
+
+(12) Sort [codegen id : 4]
+Input [4]: [product_id#4414, categorie#4415, prix#4416, sel#4421]
+Arguments: [product_id#4414 ASC NULLS FIRST, sel#4421 ASC NULLS FIRST], false, 0
+
+(13) SortMergeJoin [codegen id : 5]
+Left keys [2]: [product_id#4396, sel#4419]
+Right keys [2]: [product_id#4414, sel#4421]
+Join type: Inner
+Join condition: None
+
+(14) Project [codegen id : 5]
+Output [3]: [event_type#4399, categorie#4415, prix#4416]
+Input [7]: [product_id#4396, event_type#4399, sel#4419, product_id#4414, categorie#4415, prix#4416, sel#4421]
+
+(15) HashAggregate [codegen id : 5]
+Input [3]: [event_type#4399, categorie#4415, prix#4416]
+Keys [2]: [categorie#4415, event_type#4399]
+Functions [2]: [partial_count(1), partial_sum(prix#4416)]
+Aggregate Attributes [2]: [count#4565L, sum#4566]
+Results [4]: [categorie#4415, event_type#4399, count#4567L, sum#4568]
+
+(16) Exchange
+Input [4]: [categorie#4415, event_type#4399, count#4567L, sum#4568]
+Arguments: hashpartitioning(categorie#4415, event_type#4399, 16), ENSURE_REQUIREMENTS, [plan_id=3435]
+
+(17) HashAggregate [codegen id : 6]
+Input [4]: [categorie#4415, event_type#4399, count#4567L, sum#4568]
+Keys [2]: [categorie#4415, event_type#4399]
+Functions [2]: [count(1), sum(prix#4416)]
+Aggregate Attributes [2]: [count(1)#4429L, sum(prix#4416)#4430]
+Results [4]: [categorie#4415, event_type#4399, count(1)#4429L AS n#4422L, round(sum(prix#4416)#4430, 2) AS somme_prix#4423]
+

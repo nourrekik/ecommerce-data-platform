@@ -1,0 +1,164 @@
+== plan avant exécution ==
+== Physical Plan ==
+* HashAggregate (13)
++- Exchange (12)
+   +- * HashAggregate (11)
+      +- * Project (10)
+         +- * BroadcastHashJoin Inner BuildRight (9)
+            :- * Project (4)
+            :  +- * Filter (3)
+            :     +- * ColumnarToRow (2)
+            :        +- Scan parquet  (1)
+            +- BroadcastExchange (8)
+               +- * Filter (7)
+                  +- * ColumnarToRow (6)
+                     +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [3]: [product_id#2229, event_type#2232, jour#2242]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse/silver/interactions]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,event_type:string>
+
+(2) ColumnarToRow [codegen id : 2]
+Input [3]: [product_id#2229, event_type#2232, jour#2242]
+
+(3) Filter [codegen id : 2]
+Input [3]: [product_id#2229, event_type#2232, jour#2242]
+Condition : isnotnull(product_id#2229)
+
+(4) Project [codegen id : 2]
+Output [2]: [product_id#2229, event_type#2232]
+Input [3]: [product_id#2229, event_type#2232, jour#2242]
+
+(5) Scan parquet 
+Output [3]: [product_id#2247, categorie#2248, prix#2249]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse/silver/produits]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,categorie:string,prix:double>
+
+(6) ColumnarToRow [codegen id : 1]
+Input [3]: [product_id#2247, categorie#2248, prix#2249]
+
+(7) Filter [codegen id : 1]
+Input [3]: [product_id#2247, categorie#2248, prix#2249]
+Condition : isnotnull(product_id#2247)
+
+(8) BroadcastExchange
+Input [3]: [product_id#2247, categorie#2248, prix#2249]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=1012]
+
+(9) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [product_id#2229]
+Right keys [1]: [product_id#2247]
+Join type: Inner
+Join condition: None
+
+(10) Project [codegen id : 2]
+Output [3]: [event_type#2232, categorie#2248, prix#2249]
+Input [5]: [product_id#2229, event_type#2232, product_id#2247, categorie#2248, prix#2249]
+
+(11) HashAggregate [codegen id : 2]
+Input [3]: [event_type#2232, categorie#2248, prix#2249]
+Keys [2]: [categorie#2248, event_type#2232]
+Functions [2]: [partial_count(1), partial_sum(prix#2249)]
+Aggregate Attributes [2]: [count#2393L, sum#2394]
+Results [4]: [categorie#2248, event_type#2232, count#2395L, sum#2396]
+
+(12) Exchange
+Input [4]: [categorie#2248, event_type#2232, count#2395L, sum#2396]
+Arguments: hashpartitioning(categorie#2248, event_type#2232, 16), ENSURE_REQUIREMENTS, [plan_id=1018]
+
+(13) HashAggregate [codegen id : 3]
+Input [4]: [categorie#2248, event_type#2232, count#2395L, sum#2396]
+Keys [2]: [categorie#2248, event_type#2232]
+Functions [2]: [count(1), sum(prix#2249)]
+Aggregate Attributes [2]: [count(1)#2259L, sum(prix#2249)#2260]
+Results [4]: [categorie#2248, event_type#2232, count(1)#2259L AS n#2252L, round(sum(prix#2249)#2260, 2) AS somme_prix#2253]
+
+
+
+== plan final ==
+== Physical Plan ==
+* HashAggregate (13)
++- Exchange (12)
+   +- * HashAggregate (11)
+      +- * Project (10)
+         +- * BroadcastHashJoin Inner BuildRight (9)
+            :- * Project (4)
+            :  +- * Filter (3)
+            :     +- * ColumnarToRow (2)
+            :        +- Scan parquet  (1)
+            +- BroadcastExchange (8)
+               +- * Filter (7)
+                  +- * ColumnarToRow (6)
+                     +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [3]: [product_id#2702, event_type#2705, jour#2715]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse/silver/interactions]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,event_type:string>
+
+(2) ColumnarToRow [codegen id : 2]
+Input [3]: [product_id#2702, event_type#2705, jour#2715]
+
+(3) Filter [codegen id : 2]
+Input [3]: [product_id#2702, event_type#2705, jour#2715]
+Condition : isnotnull(product_id#2702)
+
+(4) Project [codegen id : 2]
+Output [2]: [product_id#2702, event_type#2705]
+Input [3]: [product_id#2702, event_type#2705, jour#2715]
+
+(5) Scan parquet 
+Output [3]: [product_id#2720, categorie#2721, prix#2722]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse/silver/produits]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,categorie:string,prix:double>
+
+(6) ColumnarToRow [codegen id : 1]
+Input [3]: [product_id#2720, categorie#2721, prix#2722]
+
+(7) Filter [codegen id : 1]
+Input [3]: [product_id#2720, categorie#2721, prix#2722]
+Condition : isnotnull(product_id#2720)
+
+(8) BroadcastExchange
+Input [3]: [product_id#2720, categorie#2721, prix#2722]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=1382]
+
+(9) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [product_id#2702]
+Right keys [1]: [product_id#2720]
+Join type: Inner
+Join condition: None
+
+(10) Project [codegen id : 2]
+Output [3]: [event_type#2705, categorie#2721, prix#2722]
+Input [5]: [product_id#2702, event_type#2705, product_id#2720, categorie#2721, prix#2722]
+
+(11) HashAggregate [codegen id : 2]
+Input [3]: [event_type#2705, categorie#2721, prix#2722]
+Keys [2]: [categorie#2721, event_type#2705]
+Functions [2]: [partial_count(1), partial_sum(prix#2722)]
+Aggregate Attributes [2]: [count#2866L, sum#2867]
+Results [4]: [categorie#2721, event_type#2705, count#2868L, sum#2869]
+
+(12) Exchange
+Input [4]: [categorie#2721, event_type#2705, count#2868L, sum#2869]
+Arguments: hashpartitioning(categorie#2721, event_type#2705, 16), ENSURE_REQUIREMENTS, [plan_id=1388]
+
+(13) HashAggregate [codegen id : 3]
+Input [4]: [categorie#2721, event_type#2705, count#2868L, sum#2869]
+Keys [2]: [categorie#2721, event_type#2705]
+Functions [2]: [count(1), sum(prix#2722)]
+Aggregate Attributes [2]: [count(1)#2732L, sum(prix#2722)#2733]
+Results [4]: [categorie#2721, event_type#2705, count(1)#2732L AS n#2725L, round(sum(prix#2722)#2733, 2) AS somme_prix#2726]
+

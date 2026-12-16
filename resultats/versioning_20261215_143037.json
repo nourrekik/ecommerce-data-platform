@@ -1,0 +1,52 @@
+{
+  "date": "2026-12-15T13:30:37+00:00",
+  "machine": {
+    "os": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.3",
+    "cpu_logiques": 8,
+    "memoire_go": 8.0,
+    "cpu": "Apple M1"
+  },
+  "table": "gold/fait_commandes",
+  "v0": 3,
+  "ca_v0": 6642661.26,
+  "v1_update": 4,
+  "ca_v1": 6627683.17,
+  "ca_lu_versionAsOf_v0": 6642661.26,
+  "ca_lu_timestampAsOf_v0": 6642661.26,
+  "v2_restore": 5,
+  "ca_v2": 6642661.26,
+  "empreinte_identique_v0_v2": true,
+  "historique": [
+    {
+      "version": "5",
+      "timestamp": "2026-12-15 14:30:30.649000",
+      "operation": "RESTORE",
+      "operationParameters": "{'version': '3', 'timestamp': None}"
+    },
+    {
+      "version": "4",
+      "timestamp": "2026-12-15 14:30:16.944000",
+      "operation": "UPDATE",
+      "operationParameters": "{'predicate': '[\"order_id#0 INSET O0000111, O0000072, O0000048, O0000076, O0000112, O0000025, O0000073, O0000039, O0000087, O0000062, O0000003, O0000012, O0000101, O0000108, O0000046, O0000106, O0000029, O0000018, O0000099, O0000114, O0000037, O0000122, O0000008, O0000104, O0000084, ... 75 more fields\"]'}"
+    },
+    {
+      "version": "3",
+      "timestamp": "2026-12-15 14:29:30.866000",
+      "operation": "WRITE",
+      "operationParameters": "{'mode': 'Overwrite', 'partitionBy': '[\"jour\"]'}"
+    },
+    {
+      "version": "2",
+      "timestamp": "2026-12-15 14:28:51.776000",
+      "operation": "UPDATE",
+      "operationParameters": "{'predicate': '[\"order_id#0 INSET O0000111, O0000072, O0000048, O0000076, O0000112, O0000025, O0000073, O0000039, O0000087, O0000062, O0000003, O0000012, O0000101, O0000108, O0000046, O0000106, O0000029, O0000018, O0000099, O0000114, O0000037, O0000122, O0000008, O0000104, O0000084, ... 75 more fields\"]'}"
+    },
+    {
+      "version": "1",
+      "timestamp": "2026-12-15 14:27:17.979000",
+      "operation": "WRITE",
+      "operationParameters": "{'mode': 'Overwrite', 'partitionBy': '[\"jour\"]'}"
+    }
+  ]
+}

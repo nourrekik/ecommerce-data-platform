@@ -1,0 +1,164 @@
+== plan avant exécution ==
+== Physical Plan ==
+* HashAggregate (13)
++- Exchange (12)
+   +- * HashAggregate (11)
+      +- * Project (10)
+         +- * BroadcastHashJoin Inner BuildRight (9)
+            :- * Project (4)
+            :  +- * Filter (3)
+            :     +- * ColumnarToRow (2)
+            :        +- Scan parquet  (1)
+            +- BroadcastExchange (8)
+               +- * Filter (7)
+                  +- * ColumnarToRow (6)
+                     +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [3]: [product_id#4571, event_type#4574, jour#4584]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse_desequilibre_e0.5/silver/interactions]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,event_type:string>
+
+(2) ColumnarToRow [codegen id : 2]
+Input [3]: [product_id#4571, event_type#4574, jour#4584]
+
+(3) Filter [codegen id : 2]
+Input [3]: [product_id#4571, event_type#4574, jour#4584]
+Condition : isnotnull(product_id#4571)
+
+(4) Project [codegen id : 2]
+Output [2]: [product_id#4571, event_type#4574]
+Input [3]: [product_id#4571, event_type#4574, jour#4584]
+
+(5) Scan parquet 
+Output [3]: [product_id#4589, categorie#4590, prix#4591]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse_desequilibre_e0.5/silver/produits]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,categorie:string,prix:double>
+
+(6) ColumnarToRow [codegen id : 1]
+Input [3]: [product_id#4589, categorie#4590, prix#4591]
+
+(7) Filter [codegen id : 1]
+Input [3]: [product_id#4589, categorie#4590, prix#4591]
+Condition : isnotnull(product_id#4589)
+
+(8) BroadcastExchange
+Input [3]: [product_id#4589, categorie#4590, prix#4591]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=3562]
+
+(9) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [product_id#4571]
+Right keys [1]: [product_id#4589]
+Join type: Inner
+Join condition: None
+
+(10) Project [codegen id : 2]
+Output [3]: [event_type#4574, categorie#4590, prix#4591]
+Input [5]: [product_id#4571, event_type#4574, product_id#4589, categorie#4590, prix#4591]
+
+(11) HashAggregate [codegen id : 2]
+Input [3]: [event_type#4574, categorie#4590, prix#4591]
+Keys [2]: [categorie#4590, event_type#4574]
+Functions [2]: [partial_count(1), partial_sum(prix#4591)]
+Aggregate Attributes [2]: [count#4735L, sum#4736]
+Results [4]: [categorie#4590, event_type#4574, count#4737L, sum#4738]
+
+(12) Exchange
+Input [4]: [categorie#4590, event_type#4574, count#4737L, sum#4738]
+Arguments: hashpartitioning(categorie#4590, event_type#4574, 16), ENSURE_REQUIREMENTS, [plan_id=3568]
+
+(13) HashAggregate [codegen id : 3]
+Input [4]: [categorie#4590, event_type#4574, count#4737L, sum#4738]
+Keys [2]: [categorie#4590, event_type#4574]
+Functions [2]: [count(1), sum(prix#4591)]
+Aggregate Attributes [2]: [count(1)#4601L, sum(prix#4591)#4602]
+Results [4]: [categorie#4590, event_type#4574, count(1)#4601L AS n#4594L, round(sum(prix#4591)#4602, 2) AS somme_prix#4595]
+
+
+
+== plan final ==
+== Physical Plan ==
+* HashAggregate (13)
++- Exchange (12)
+   +- * HashAggregate (11)
+      +- * Project (10)
+         +- * BroadcastHashJoin Inner BuildRight (9)
+            :- * Project (4)
+            :  +- * Filter (3)
+            :     +- * ColumnarToRow (2)
+            :        +- Scan parquet  (1)
+            +- BroadcastExchange (8)
+               +- * Filter (7)
+                  +- * ColumnarToRow (6)
+                     +- Scan parquet  (5)
+
+
+(1) Scan parquet 
+Output [3]: [product_id#5384, event_type#5387, jour#5397]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse_desequilibre_e0.5/silver/interactions]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,event_type:string>
+
+(2) ColumnarToRow [codegen id : 2]
+Input [3]: [product_id#5384, event_type#5387, jour#5397]
+
+(3) Filter [codegen id : 2]
+Input [3]: [product_id#5384, event_type#5387, jour#5397]
+Condition : isnotnull(product_id#5384)
+
+(4) Project [codegen id : 2]
+Output [2]: [product_id#5384, event_type#5387]
+Input [3]: [product_id#5384, event_type#5387, jour#5397]
+
+(5) Scan parquet 
+Output [3]: [product_id#5402, categorie#5403, prix#5404]
+Batched: true
+Location: PreparedDeltaFileIndex [file:/Users/rekiknour/Desktop/Kit_projet/lakehouse_desequilibre_e0.5/silver/produits]
+PushedFilters: [IsNotNull(product_id)]
+ReadSchema: struct<product_id:string,categorie:string,prix:double>
+
+(6) ColumnarToRow [codegen id : 1]
+Input [3]: [product_id#5402, categorie#5403, prix#5404]
+
+(7) Filter [codegen id : 1]
+Input [3]: [product_id#5402, categorie#5403, prix#5404]
+Condition : isnotnull(product_id#5402)
+
+(8) BroadcastExchange
+Input [3]: [product_id#5402, categorie#5403, prix#5404]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=4184]
+
+(9) BroadcastHashJoin [codegen id : 2]
+Left keys [1]: [product_id#5384]
+Right keys [1]: [product_id#5402]
+Join type: Inner
+Join condition: None
+
+(10) Project [codegen id : 2]
+Output [3]: [event_type#5387, categorie#5403, prix#5404]
+Input [5]: [product_id#5384, event_type#5387, product_id#5402, categorie#5403, prix#5404]
+
+(11) HashAggregate [codegen id : 2]
+Input [3]: [event_type#5387, categorie#5403, prix#5404]
+Keys [2]: [categorie#5403, event_type#5387]
+Functions [2]: [partial_count(1), partial_sum(prix#5404)]
+Aggregate Attributes [2]: [count#5548L, sum#5549]
+Results [4]: [categorie#5403, event_type#5387, count#5550L, sum#5551]
+
+(12) Exchange
+Input [4]: [categorie#5403, event_type#5387, count#5550L, sum#5551]
+Arguments: hashpartitioning(categorie#5403, event_type#5387, 16), ENSURE_REQUIREMENTS, [plan_id=4190]
+
+(13) HashAggregate [codegen id : 3]
+Input [4]: [categorie#5403, event_type#5387, count#5550L, sum#5551]
+Keys [2]: [categorie#5403, event_type#5387]
+Functions [2]: [count(1), sum(prix#5404)]
+Aggregate Attributes [2]: [count(1)#5414L, sum(prix#5404)#5415]
+Results [4]: [categorie#5403, event_type#5387, count(1)#5414L AS n#5407L, round(sum(prix#5404)#5415, 2) AS somme_prix#5408]
+

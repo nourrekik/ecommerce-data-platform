@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-15T13:26:02+00:00",
+  "machine": {
+    "os": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.3",
+    "cpu_logiques": 8,
+    "memoire_go": 8.0,
+    "cpu": "Apple M1"
+  },
+  "lot_id": "8e53004b3f0f",
+  "duree_s": 49.69,
+  "controle": {
+    "interactions": {
+      "bronze": 505000,
+      "doublons_retires": 5000,
+      "doublons_injectes": 5000,
+      "silver": 497500,
+      "quarantaine": 2500,
+      "invalides_injectes": 2500,
+      "motifs": {
+        "date_invalide": 649,
+        "produit_inconnu": 625,
+        "type_inconnu": 613,
+        "user_id_nul": 613
+      },
+      "tardifs_observes": 9830,
+      "tardifs_injectes": 9885
+    },
+    "commandes": {
+      "bronze": 50500,
+      "doublons_retires": 500,
+      "doublons_injectes": 500,
+      "silver": 49750,
+      "quarantaine": 250,
+      "invalides_injectes": 250,
+      "motifs": {
+        "montant_invalide": 125,
+        "user_id_nul": 125
+      }
+    },
+    "paiements": {
+      "bronze": 50500,
+      "doublons_retires": 500,
+      "doublons_injectes": 500,
+      "silver": 49750,
+      "quarantaine": 250,
+      "invalides_injectes": 250,
+      "motifs": {
+        "montant_invalide": 117,
+        "second_paiement_commande": 132,
+        "commande_inconnue": 133
+      }
+    },
+    "clients": {
+      "silver": 10000,
+      "quarantaine": 0,
+      "motifs": {}
+    },
+    "produits": {
+      "silver": 1000,
+      "quarantaine": 0,
+      "motifs": {}
+    },
+    "lignes_commande": {
+      "silver": 87598,
+      "quarantaine": 0,
+      "motifs": {}
+    }
+  }
+}

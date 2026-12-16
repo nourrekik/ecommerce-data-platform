@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-15T13:29:56+00:00",
+  "machine": {
+    "os": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.3",
+    "cpu_logiques": 8,
+    "memoire_go": 8.0,
+    "cpu": "Apple M1"
+  },
+  "duree_s": 45.048,
+  "totaux": {
+    "commandes": 49750,
+    "payees": 42615,
+    "ca_paye": 6642661.26
+  },
+  "top5_vues": [
+    {
+      "product_id": "P00750",
+      "categorie": "livres",
+      "nb_vues": 10204,
+      "quantite_vendue": 3174,
+      "ca_produit": 76207.74
+    },
+    {
+      "product_id": "P00347",
+      "categorie": "jouets",
+      "nb_vues": 6671,
+      "quantite_vendue": 2149,
+      "ca_produit": 106590.4
+    },
+    {
+      "product_id": "P00784",
+      "categorie": "mode",
+      "nb_vues": 5240,
+      "quantite_vendue": 1626,
+      "ca_produit": 93966.54
+    },
+    {
+      "product_id": "P00375",
+      "categorie": "maison",
+      "nb_vues": 4521,
+      "quantite_vendue": 1392,
+      "ca_produit": 178649.28
+    },
+    {
+      "product_id": "P00813",
+      "categorie": "jouets",
+      "nb_vues": 3882,
+      "quantite_vendue": 1093,
+      "ca_produit": 30811.67
+    }
+  ]
+}

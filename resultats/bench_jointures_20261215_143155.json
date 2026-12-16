@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-15T13:31:55+00:00",
+  "machine": {
+    "os": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.3",
+    "cpu_logiques": 8,
+    "memoire_go": 8.0,
+    "cpu": "Apple M1"
+  },
+  "test": "jointures",
+  "etiquette": "",
+  "repetitions": 1,
+  "lakehouse": "/Users/rekiknour/Desktop/Kit_projet/lakehouse/silver",
+  "donnees": {
+    "interactions": 497500,
+    "top_produits": [
+      {
+        "product_id": "P00750",
+        "n": 13132,
+        "part": 0.0264
+      },
+      {
+        "product_id": "P00347",
+        "n": 8653,
+        "part": 0.0174
+      },
+      {
+        "product_id": "P00784",
+        "n": 6719,
+        "part": 0.0135
+      },
+      {
+        "product_id": "P00375",
+        "n": 5841,
+        "part": 0.0117
+      },
+      {
+        "product_id": "P00813",
+        "n": 5036,
+        "part": 0.0101
+      }
+    ]
+  },
+  "variantes": [
+    {
+      "variante": "reference_sort_merge",
+      "confs": {},
+      "durees_s": [
+        1.865
+      ],
+      "duree_mediane_s": 1.865,
+      "shuffle_write_mio": 3.18,
+      "shuffle_read_mio": 3.18,
+      "nb_taches": 171,
+      "stage_le_plus_lent": {
+        "stage": 37,
+        "nom": "save at NativeMethodAccessorImpl.java:0",
+        "taches": 16,
+        "shuffle_read": 3295467,
+        "shuffle_write": 37696,
+        "tache_ms_min": 73.0,
+        "tache_ms_mediane": 156.0,
+        "tache_ms_p95": 292.0,
+        "tache_ms_max": 292.0
+      },
+      "ratio_tache_max_sur_mediane": 1.9,
+      "plan": {
+        "exchanges_shuffle": 0,
+        "broadcast_exchange": 0,
+        "sort_merge_join": 4,
+        "broadcast_hash_join": 0,
+        "aqe": false
+      },
+      "plan_fichier": "resultats/plans/reference_sort_merge.txt",
+      "resultat_identique_reference": null
+    },
+    {
+      "variante": "optimisee_broadcast",
+      "confs": {},
+      "durees_s": [
+        1.045
+      ],
+      "duree_mediane_s": 1.045,
+      "shuffle_write_mio": 0.07,
+      "shuffle_read_mio": 0.07,
+      "nb_taches": 155,
+      "stage_le_plus_lent": {
+        "stage": 63,
+        "nom": "save at NativeMethodAccessorImpl.java:0",
+        "taches": 31,
+        "shuffle_read": 0,
+        "shuffle_write": 73091,
+        "tache_ms_min": 57.0,
+        "tache_ms_mediane": 139.0,
+        "tache_ms_p95": 177.0,
+        "tache_ms_max": 179.0
+      },
+      "ratio_tache_max_sur_mediane": 1.3,
+      "plan": {
+        "exchanges_shuffle": 0,
+        "broadcast_exchange": 4,
+        "sort_merge_join": 0,
+        "broadcast_hash_join": 4,
+        "aqe": false
+      },
+      "plan_fichier": "resultats/plans/optimisee_broadcast.txt",
+      "resultat_identique_reference": true
+    },
+    {
+      "variante": "aqe_auto",
+      "confs": {
+        "spark.sql.adaptive.enabled": "true",
+        "spark.sql.autoBroadcastJoinThreshold": "10MB"
+      },
+      "durees_s": [
+        0.935
+      ],
+      "duree_mediane_s": 0.935,
+      "shuffle_write_mio": 0.07,
+      "shuffle_read_mio": 0.07,
+      "nb_taches": 140,
+      "stage_le_plus_lent": {
+        "stage": 89,
+        "nom": "$anonfun$withThreadLocalCaptured$2 at CompletableFuture.java",
+        "taches": 31,
+        "shuffle_read": 0,
+        "shuffle_write": 73091,
+        "tache_ms_min": 63.0,
+        "tache_ms_mediane": 121.0,
+        "tache_ms_p95": 139.0,
+        "tache_ms_max": 141.0
+      },
+      "ratio_tache_max_sur_mediane": 1.2,
+      "plan": {
+        "exchanges_shuffle": 0,
+        "broadcast_exchange": 6,
+        "sort_merge_join": 0,
+        "broadcast_hash_join": 6,
+        "aqe": true
+      },
+      "plan_fichier": "resultats/plans/aqe_auto.txt",
+      "resultat_identique_reference": true
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "date": "2026-12-15T13:54:13+00:00",
+  "machine": {
+    "os": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.3",
+    "cpu_logiques": 8,
+    "memoire_go": 8.0,
+    "cpu": "Apple M1"
+  },
+  "essai": "test_fumee",
+  "bilan": {
+    "kafka_messages": {
+      "clicks": 6172,
+      "orders": 186,
+      "payments": 184
+    },
+    "bronze": {
+      "orders": {
+        "lignes": 186,
+        "offsets_distincts": 186,
+        "perte": 0,
+        "double_ecriture": 0
+      },
+      "clicks": {
+        "lignes": 6172,
+        "offsets_distincts": 6172,
+        "perte": 0,
+        "double_ecriture": 0
+      },
+      "payments": {
+        "lignes": 184,
+        "offsets_distincts": 184,
+        "perte": 0,
+        "double_ecriture": 0
+      }
+    },
+    "clicks": {
+      "event_id_publies_distincts": 6000,
+      "messages_publies": 6172,
+      "doublons_publies": 172,
+      "silver_lignes": 5890,
+      "silver_event_id_distincts": 5890,
+      "silver_doublons": 0,
+      "quarantaine": 110,
+      "perte_silver": 0,
+      "silver_tardifs_plus_2min": 262
+    },
+    "paiements": {
+      "silver_lignes": 176,
+      "silver_distincts": 176
+    },
+    "fenetres_1min": {
+      "fenetres": 14,
+      "clics_exacts_silver": 259,
+      "clics_streaming": 129,
+      "ecart": 130,
+      "cellules_differentes": 93,
+      "doublons_de_fenetre": 0
+    },
+    "fenetres_5min_paiements": {
+      "fenetres": 0,
+      "montant_total": null
+    },
+    "journaux": {
+      "bronze_flux": {
+        "micro_batches": 4,
+        "lignes": 6542,
+        "latence_p50_s_mediane": 29.408,
+        "latence_p95_s_mediane": 38.63,
+        "latence_p95_s_max": 40.388,
+        "debit_traite_moyen_s": 104.4,
+        "debit_traite_spark_mediane_s": 79.6,
+        "duree_batch_ms": {
+          "p50": 22526,
+          "p95": 22806
+        },
+        "ecartees_watermark_total": 0,
+        "retard_accumule_max_messages": 0,
+        "retard_accumule_fin_messages": 0
+      },
+      "gold_clics_1min": {
+        "micro_batches": 2,
+        "lignes": 93,
+        "latence_p50_s_mediane": 49.068,
+        "latence_p95_s_mediane": 64.073,
+        "latence_p95_s_max": 78.486,
+        "debit_traite_moyen_s": 100.5,
+        "debit_traite_spark_mediane_s": 76.7,
+        "duree_batch_ms": {
+          "p50": 21498,
+          "p95": 21862
+        },
+        "ecartees_watermark_total": 135,
+        "retard_accumule_max_messages": 0,
+        "retard_accumule_fin_messages": 0
+      },
+      "silver_clicks": {
+        "micro_batches": 2,
+        "lignes": 6172,
+        "latence_p50_s_mediane": 58.985,
+        "latence_p95_s_mediane": 72.487,
+        "latence_p95_s_max": 84.81,
+        "debit_traite_moyen_s": 160.0,
+        "debit_traite_spark_mediane_s": 76.3,
+        "duree_batch_ms": {
+          "p50": 49400,
+          "p95": 49400
+        },
+        "ecartees_watermark_total": 0,
+        "retard_accumule_max_messages": 0,
+        "retard_accumule_fin_messages": 0
+      },
+      "silver_payments": {
+        "micro_batches": 3,
+        "lignes": 184,
+        "latence_p50_s_mediane": 49.278,
+        "latence_p95_s_mediane": 51.284,
+        "latence_p95_s_max": 80.214,
+        "debit_traite_moyen_s": 3.6,
+        "debit_traite_spark_mediane_s": 1.2,
+        "duree_batch_ms": {
+          "p50": 39134,
+          "p95": 44096
+        },
+        "ecartees_watermark_total": 0,
+        "retard_accumule_max_messages": 0,
+        "retard_accumule_fin_messages": 0
+      },
+      "gold_paiements_5min": {
+        "debit_traite_moyen_s": 3.0,
+        "debit_traite_spark_mediane_s": 2.1,
+        "duree_batch_ms": {
+          "p50": 20580,
+          "p95": 24166
+        },
+        "ecartees_watermark_total": 0,
+        "retard_accumule_max_messages": 0,
+        "retard_accumule_fin_messages": 0
+      },
+      "silver_orders": {
+        "debit_traite_moyen_s": 3.9,
+        "debit_traite_spark_mediane_s": 1.5,
+        "duree_batch_ms": {
+          "p50": 25237,
+          "p95": 38177
+        },
+        "ecartees_watermark_total": 0,
+        "retard_accumule_max_messages": 0,
+        "retard_accumule_fin_messages": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-15T13:40:06+00:00",
+  "machine": {
+    "os": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "python": "3.13.3",
+    "cpu_logiques": 8,
+    "memoire_go": 8.0,
+    "cpu": "Apple M1"
+  },
+  "lot_id": "6dcb83cf7f3e",
+  "parametres_generation": {
+    "graine": 42,
+    "echelle": 0.5,
+    "skew": 0.0,
+    "tardifs": 0.02,
+    "doublons": 0.01,
+    "invalides": 0.005
+  },
+  "tables": {
+    "clients": {
+      "lignes": 50000,
+      "duree_s": 7.698
+    },
+    "produits": {
+      "lignes": 5000,
+      "duree_s": 1.231
+    },
+    "commandes": {
+      "lignes": 252500,
+      "duree_s": 2.371
+    },
+    "lignes_commande": {
+      "lignes": 436945,
+      "duree_s": 2.677
+    },
+    "paiements": {
+      "lignes": 252500,
+      "duree_s": 2.096
+    },
+    "interactions": {
+      "lignes": 2525000,
+      "duree_s": 12.167
+    }
+  }
+}

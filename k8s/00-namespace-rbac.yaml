@@ -1,0 +1,50 @@
+# Spark sur Kubernetes (mission 7) : espace de noms, compte de service du driver et droits.
+# Le driver Spark crée lui-même ses pods exécuteurs : il lui faut les droits sur pods, services,
+# configmaps et PVC de son namespace (et seulement de celui-ci).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecommerce
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: spark
+  namespace: ecommerce
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: spark-driver
+  namespace: ecommerce
+rules:
+  - apiGroups: [""]
+    resources: ["pods", "services", "configmaps", "persistentvolumeclaims"]
+    verbs: ["create", "get", "list", "watch", "delete", "deletecollection", "patch", "update"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: spark-driver
+  namespace: ecommerce
+subjects:
+  - kind: ServiceAccount
+    name: spark
+    namespace: ecommerce
+roleRef:
+  kind: Role
+  name: spark-driver
+  apiGroup: rbac.authorization.k8s.io
+---
+# Quota : empêche un job de saturer un cluster local (Docker Desktop, kind, minikube).
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: quota-spark
+  namespace: ecommerce
+spec:
+  hard:
+    requests.cpu: "4"
+    requests.memory: 6Gi
+    limits.memory: 7Gi
+    pods: "10"

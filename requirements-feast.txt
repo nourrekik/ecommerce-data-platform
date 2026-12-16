@@ -1,0 +1,5 @@
+# Mission 6 (bonus) : environnement séparé, Feast tire beaucoup de dépendances
+# python -m venv .venv-feast && .venv-feast/bin/pip install -r requirements-feast.txt
+feast>=0.40
+pandas>=2.1
+pyarrow>=15

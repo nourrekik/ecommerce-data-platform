@@ -1,0 +1,13 @@
+{"t": 1797342679.767207, "evt": "lancement", "parametres": {"essai": "test_fumee", "duree": 150, "watermark": "2 minutes", "declencheur": 5, "max_offsets": 200000, "reinitialiser": true}}
+{"t": 1797342681.773901, "evt": "demarrage", "requete": "bronze_flux"}
+{"t": 1797342682.148611, "evt": "demarrage", "requete": "silver_clicks"}
+{"t": 1797342682.361152, "evt": "demarrage", "requete": "silver_payments"}
+{"t": 1797342682.972691, "evt": "demarrage", "requete": "silver_orders"}
+{"t": 1797342683.6391292, "evt": "demarrage", "requete": "gold_clics_1min"}
+{"t": 1797342684.1426408, "evt": "demarrage", "requete": "gold_paiements_5min"}
+{"t": 1797342836.113875, "evt": "arret", "exception": null}
+{"t": 1797342836.127197, "evt": "arret", "exception": null}
+{"t": 1797342836.1355531, "evt": "arret", "exception": null}
+{"t": 1797342836.147142, "evt": "arret", "exception": null}
+{"t": 1797342836.1518478, "evt": "arret", "exception": null}
+{"t": 1797342836.156864, "evt": "arret", "exception": null}
